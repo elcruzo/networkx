@@ -2295,7 +2295,7 @@ def find_negative_cycle(G, source, weight="weight"):
     if v is None:
         raise nx.NetworkXError("No negative cycles detected.")
 
-    if v in G[v] and weight(v, v, G[v][v]) < 0:
+    if v in G[v] and (weight(v, v, G[v][v]) or 0) < 0:
         return [v, v]
 
     # negative cycle detected... find it
@@ -2303,7 +2303,11 @@ def find_negative_cycle(G, source, weight="weight"):
     node, preds = v, list(pred[v])
     neg_cycle = {}
     while True:
-        # look for cycles. Note: node not in preds b/c loops found when v has loop.
+        if node in preds:
+            if weight(node, node, G[node][node]) < 0:
+                return [node, node]
+            preds.remove(node)
+        # look for cycles
         for n in preds:
             if n in neg_cycle:
                 # found a repeated node in current neg_cycle. Find cycle (reversed)
