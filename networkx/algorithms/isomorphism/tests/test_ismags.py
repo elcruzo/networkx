@@ -695,6 +695,16 @@ class TestDiGraphISO:
         assert list(matcher.subgraph_isomorphisms_iter(symmetry=symmetry)) == []
 
     @pytest.mark.parametrize("symmetry", [True, False])
+    @pytest.mark.parametrize("graph_class", [nx.DiGraph, nx.MultiDiGraph])
+    @pytest.mark.parametrize("edge", [(0, 1), (1, 0)])
+    def test_reciprocal_edge_is_not_induced(self, graph_class, symmetry, edge):
+        graph, subgraph = graph_class([(0, 1), (1, 0)]), graph_class([edge])
+        matcher = iso.ISMAGS(graph, subgraph)
+        assert not matcher.is_isomorphic(symmetry=symmetry)
+        assert not matcher.subgraph_is_isomorphic(symmetry=symmetry)
+        assert matcher.is_monomorphic(symmetry=symmetry)
+
+    @pytest.mark.parametrize("symmetry", [True, False])
     def test_incoming_edge_monomorphism_multiplicity(self, symmetry):
         graph = nx.MultiDiGraph([(0, 2), (1, 0), (1, 0)])
         subgraph = nx.MultiDiGraph()
